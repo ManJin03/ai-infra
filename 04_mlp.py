@@ -1,0 +1,50 @@
+import torch
+import torch.nn as nn
+
+
+class MLP(nn.Module) :
+    def __init__(self, count) :
+        super().__init__()
+        self.fc1 = nn.Linear(1, count)
+        self.relu = nn.ReLU()
+        self.fc2 = nn.Linear(count, 1)
+
+    def forward(self, x) :
+        x = self.fc1(x)
+        x = self.relu(x)
+        x = self.fc2(x)
+        return x
+
+
+count = 64
+
+x = torch.linspace(-2, 2, 1000).reshape(-1, 1).to('cuda')
+target = x ** 2
+model = MLP(count).to('cuda')
+criterion = nn.MSELoss()
+optimizer = torch.optim.SGD(model.parameters(), lr = 0.01)
+
+for epoch in range(3000) :
+    optimizer.zero_grad()
+    prediction = model(x)
+    loss = criterion(prediction, target)
+    loss.backward()
+    optimizer.step()
+
+import matplotlib.pyplot as plt
+
+test_x = torch.linspace(-5, 5, 1000).reshape(-1, 1).to('cuda')
+
+with torch.no_grad() :
+    prediction = model(test_x)
+
+plt.plot(test_x.cpu().numpy(), test_x.pow(2).cpu().numpy(), label = "Real")
+plt.plot(test_x.cpu().numpy(), prediction.cpu().numpy(), label = "Prediction")
+
+plt.axvline(-2, linestyle = "--")
+plt.axvline(2, linestyle = "--")
+
+plt.legend()
+plt.grid()
+plt.savefig(f"{"."}/mup.png", dpi = 150, bbox_inches = "tight")
+plt.close()
