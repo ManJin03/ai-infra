@@ -17,34 +17,37 @@ class MLP(nn.Module) :
 
 
 count = 64
-
-x = torch.linspace(-2, 2, 1000).reshape(-1, 1).to('cuda')
+limit = 100
+x = torch.linspace(-limit, limit, 1000).reshape(-1, 1).to('cuda')
 target = x ** 2
+x_norm = x / limit
+target_norm = target / (limit ** 2)
 model = MLP(count).to('cuda')
 criterion = nn.MSELoss()
 optimizer = torch.optim.SGD(model.parameters(), lr = 0.01)
 
 for epoch in range(3000) :
     optimizer.zero_grad()
-    prediction = model(x)
-    loss = criterion(prediction, target)
+    prediction = model(x_norm)
+    loss = criterion(prediction, target_norm)
     loss.backward()
     optimizer.step()
 
 import matplotlib.pyplot as plt
 
-test_x = torch.linspace(-5, 5, 1000).reshape(-1, 1).to('cuda')
+test_x = torch.linspace(-limit * 2, limit * 2, 1000).reshape(-1, 1).to('cuda')
 
 with torch.no_grad() :
-    prediction = model(test_x)
+    prediction = model(test_x / limit) * (limit ** 2)
 
 plt.plot(test_x.cpu().numpy(), test_x.pow(2).cpu().numpy(), label = "Real")
 plt.plot(test_x.cpu().numpy(), prediction.cpu().numpy(), label = "Prediction")
 
-plt.axvline(-2, linestyle = "--")
-plt.axvline(2, linestyle = "--")
+plt.axvline(-limit, linestyle = "--")
+plt.axvline(limit, linestyle = "--")
 
 plt.legend()
 plt.grid()
 plt.savefig(f"{"."}/mup.png", dpi = 150, bbox_inches = "tight")
+plt.show()
 plt.close()
