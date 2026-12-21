@@ -30,7 +30,7 @@ loader = torch.utils.data.DataLoader(dataset, batch_size = 32, shuffle = False)
 model = MLP(count).to('cuda')
 criterion = nn.MSELoss()
 optimizer = torch.optim.SGD(model.parameters(), lr = 0.01)
-
+print(optimizer.param_groups[0]["lr"])
 for epoch in range(100) :
     for batch_x, batch_y in loader :
         optimizer.zero_grad()
