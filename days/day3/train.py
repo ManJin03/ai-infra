@@ -40,27 +40,10 @@ if __name__ == "__main__" :
     optimizer = torch.optim.SGD(model.parameters(), lr = 0.01)
     train(model, loader, criterion, optimizer, epochs)
 
-    import matplotlib.pyplot as plt
-
-    test_x = torch.linspace(-limit * 2, limit * 2, 1000).reshape(-1, 1).to('cuda')
-
-    with torch.no_grad() :
-        prediction = model(test_x / limit) * (limit ** 2)
-        mask = test_x.abs() <= limit
-
-        loss_in = criterion(prediction[mask], test_x[mask] ** 2)
-        loss_out = criterion(prediction[~mask], test_x[~mask] ** 2)
-        print(loss_in)
-        print(loss_out)
-
-    plt.plot(test_x.cpu().numpy(), test_x.pow(2).cpu().numpy(), label = "Real")
-    plt.plot(test_x.cpu().numpy(), prediction.cpu().numpy(), label = "Prediction")
-
-    plt.axvline(-limit, linestyle = "--")
-    plt.axvline(limit, linestyle = "--")
-
-    plt.legend()
-    plt.grid()
-    plt.savefig(f"{"."}/mup.png", dpi = 150, bbox_inches = "tight")
-    plt.show()
-    plt.close()
+    print(model.fc1.weight.shape)
+    print(model.state_dict())
+    torch.save({
+        "model_state_dict" : model.state_dict(),
+        "hidden_size" : 64,
+        "limit" : limit
+    }, f"mlp.pth")
